@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-bg: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-brand: #0f8a5f;
+  --color-brand-dark: #0b6e4c;
+  --color-brand-soft: #e7f5ee;
+  --color-star: #f59e0b;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  transition: background 150ms, border-color 150ms, opacity 150ms;
+  cursor: pointer;
+  &:hover {
+    border-color: #9ca3af;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: white;
+  &:hover {
+    background: var(--color-brand-dark);
+    border-color: var(--color-brand-dark);
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+  &:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent);
+  }
+}
+
+@utility card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+/* Leaflet tweaks */
+.leaflet-container {
+  font: inherit;
+  background: #eef0ec;
+}
+.place-pin {
+  background: none;
+  border: none;
+}

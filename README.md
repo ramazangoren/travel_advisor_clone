@@ -1,70 +1,52 @@
-# Getting Started with Create React App
+# Travel Advisor clone
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Find restaurants, hotels and attractions on a map, read and write reviews, and save favourites. Built with **Next.js 16 + TypeScript + Tailwind CSS v4 + Supabase + Leaflet**.
 
-## Available Scripts
+It's a rewrite of the old Create React App version. Places now come from your own Supabase database instead of the TripAdvisor RapidAPI, and the map and weather need **no API keys**.
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Map + list:** shows places inside the visible map area, with the card and pin linked (click a pin to highlight its card, hover a card to highlight its pin)
+- **Filters:** Restaurants / Hotels / Attractions, plus a minimum rating
+- **Search:** any city or address (OpenStreetMap Nominatim), and a **Near me** button
+- **Weather:** current weather for the map area (Open-Meteo)
+- **Place pages:** details, mini map, directions link, reviews
+- **Reviews:** 1–5 stars plus a comment, one per user per place, which they can edit or delete. Ratings are calculated in the database.
+- **Saved places:** each user's private favourites list
+- **Admin (`/admin`):** add, edit and delete places, and click the map to set a location
+- **Mobile:** list and map toggle
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Setup
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+This app uses its own schema, **`travel_advisor_clone`**, inside the same Supabase project as your portfolio.
 
-### `npm test`
+1. **Database:** in Supabase → **SQL Editor**, run all of `supabase/schema.sql`. It's safe to run again.
+2. **Expose the schema:** go to **Integrations → Data API** (or **Project Settings → Data API**) and add `travel_advisor_clone` to **Exposed schemas**.
+3. **Environment:** copy `.env.example` to `.env.local` and fill in the same URL and publishable key as your portfolio.
+4. **Run:** `npm install`, then `npm run dev`, then open http://localhost:3000.
+5. **Make yourself admin:** sign in once (it's the same account as your portfolio), then run:
+   ```sql
+   insert into travel_advisor_clone.admins (user_id)
+   select id from auth.users where email = 'you@example.com';
+   ```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Data model (`supabase/schema.sql`)
 
-### `npm run build`
+| Table | What | Who can write |
+| --- | --- | --- |
+| `places` | Name, type, coordinates, address, photo URL, price level, tags; `rating` and `num_reviews` are calculated | Admins only. Nobody can edit `rating` or `num_reviews` directly. |
+| `reviews` | Rating, comment, author name (filled in automatically) | Signed-in users, their own reviews only (one per place) |
+| `favorites` | Saved places | Each user, their own only (and only they can see them) |
+| `admins` | Admins of this app | Set in SQL |
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Row-level security is on for every table.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Free services used (no keys)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- **Map tiles:** CARTO Voyager / OpenStreetMap (attribution shown on the map)
+- **Search:** OpenStreetMap Nominatim. Limited to about 1 request per second, so search runs when you press Go rather than on every keystroke.
+- **Weather:** Open-Meteo
 
-### `npm run eject`
+## Deploy
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Push to GitHub, import the repo in Vercel and add the two `NEXT_PUBLIC_SUPABASE_*` variables. Then in Supabase → **Authentication → URL Configuration**, add your Vercel URL to **Redirect URLs**.
